@@ -6,21 +6,8 @@ on:
     branches:
       - 'feature/**'
       - 'bug/**'
-    paths-ignore:
-      - 'README.md'
-      - '.github/**'
-      - 'CODEOWNERS'
-      - 'LICENSE'
-      - 'VERSION'
-      - 'CHANGELOG.md'
-      - 'CODE_OF_CONDUCT.md'
-      - 'CONTRIBUTING.md'
-      - '*.sh'
-      - '*.txt'
-      - '*.json'
-      - '.gitignore'
-      - '.editorconfig'
-      - '.pre-commit-config.yaml'
+    paths:
+      - infra/aws/tf/**
   workflow_dispatch:
 
 permissions:
@@ -28,14 +15,17 @@ permissions:
   id-token: write
 
 jobs:
-  terraform-ci:
-    name: CI
-    uses: subhamay-bhattacharyya-gha/tf-ci-reusable-wf/.github/workflows/ci.yaml@feature/GHA-0009-add-condition-for-feature
+  ci:
+    name: CI - AWS
+    uses: subhamay-bhattacharyya-gha/tf-ci-reusable-wf/.github/workflows/ci.yaml@main
     with:
-      environment: "ci"
-      terraform-dir: "tf"
+      cloud-provider: aws
+      aws-region: ${{ vars.AWS_REGION }}
+      tflint-ver: ${{ vars.TF_LINT_VER }}
+      backend-type: remote
+      terraform-dir: tf
+      tf-vars-file: terraform.tfvars
     secrets:
-      aws-role-arn: ${{ secrets.AWS_ROLE_ARN }}
-      infracost-api-key: ${{ secrets.INFRACOST_API_KEY }}
-      infracost-gist-id: ${{ secrets.INFRACOST_GIST_ID }}
+      tfc-token: ${{ secrets.TF_TOKEN_APP_TERRAFORM_IO }}
+      aws-role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
 

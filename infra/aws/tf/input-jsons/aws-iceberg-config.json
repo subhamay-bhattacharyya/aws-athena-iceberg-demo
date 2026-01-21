@@ -1,0 +1,11 @@
+{
+    "s3-bucket": {
+        "name": "aws-athena-iceberg-demo",
+        "versioning": true,
+        "kms-key-alias": "alias/SB-KMS",
+        "bucket-keys": [
+            "folder1",
+            "folder2"
+        ]
+    }
+}
